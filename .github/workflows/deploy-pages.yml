@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -50,9 +50,6 @@ jobs:
       - name: Build the site (Vite)
         working-directory: github-io
         env:
-          # GH Pages serves the repo at /starter-template/ — the bundle and
-          # the in-page wheel fetch both need that base path.
-          VITE_APP_BASE_PATH: /starter-template/
           # Publishable keyId (the public half of an `cbsdk_*` partner key).
           # Mint one on https://hub.cadbuildr.com/settings with allowed_origins
           # = `https://<owner>.github.io` and allowed_projects = `starter-template`,
@@ -64,6 +61,20 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: github-io/dist
+
+      # The CADbuildr site host publishes this branch at
+      # https://cadbuildr--starter-template.cadbuildr.io (see pyproject.toml).
+      - name: Push the built site to gh-pages
+        working-directory: github-io/dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "site: built from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
 
   deploy:
     needs: build

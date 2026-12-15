@@ -4,10 +4,9 @@ Starting point for a new CAD project with [CADbuildr](https://cadbuildr.com).
 
 A tiny Python package with three example parts — a `CadbuildrPlate`, a
 `Spacer`, and the `CadbuildrSign` assembly that bolts them together — plus
-a [Vite + React-Three-Fiber demo](github-io/) that renders the assembly
-live through the CADbuildr SDK.
+a [demo site](github-io/) that shows the assembly in 3D.
 
-➡️ **Live demo**: https://cadbuildr.github.io/starter-template/
+➡️ **Live demo**: https://cadbuildr--starter-template.cadbuildr.io
 
 ## Get started
 
@@ -64,9 +63,9 @@ uv run python starter/office_sign_assy.py
 3. **Assemble them.** An Assembly adds Parts (or other Assemblies) with
    transforms. See [`office_sign_assy.py`](starter/office_sign_assy.py).
 4. **Ship your own demo site.** Copy `github-io/`, change the package
-   imports + the wheel filename in `src/starterLocal.ts`, set
-   `VITE_APP_BASE_PATH` to your repo path, and let the
-   [GitHub Pages workflow](.github/workflows/deploy-pages.yml) do the rest.
+   imports + the wheel filename in `src/starterLocal.ts`, and let the
+   [GitHub Pages workflow](.github/workflows/deploy-pages.yml) do the rest
+   (URLs in the build are relative, so it works under any repo path).
 
 ## Deploy your own GitHub Pages demo (optional)
 

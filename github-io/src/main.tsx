@@ -15,18 +15,25 @@ import {
   runCadPythonCode,
   type PyodideLike,
 } from "@cadbuildr/cad-pyodide-runtime";
-import { CadbuildrProvider, CadbuildrViewer } from "@cadbuildr/sdk-react";
+import { CadbuildrProvider, CadbuildrViewer, type SerializedMeshPayload } from "@cadbuildr/sdk-react";
 
+import PYTHON_RENDER_SOURCE from "../examples/office-sign.py?raw";
+import { BuiltViewer } from "./BuiltViewer";
 import { resolveKernelApiBaseUrl } from "./kernelApiEnv";
+import { FOUNDATION_WHEEL_URL, KEYLESS_TOKEN, ON_CADBUILDR_SITE, keylessFetch, loadBuiltMesh, siteUrl } from "./site";
 import { LOCAL_STARTER_URL_SEGMENT, LOCAL_STARTER_WHEEL_FILE } from "./starterLocal";
 import "./styles.css";
 
 const FOUNDATION_IMPORT_PATH = "cadbuildr.foundation";
 const FOUNDATION_DAG_UTILS_PATH = "cadbuildr.foundation.dag_utils";
-const FOUNDATION_PACKAGE_NAME = "cadbuildr-foundation";
-const FOUNDATION_VERSION = "^0.2.8";
+// The example the page shows: `examples/office-sign.py`. The site workflow
+// builds it ahead with `cadbuildr artifact build`; the page draws that mesh,
+// and runs the file in the browser only when this copy has no built mesh.
+const BUILT_ID = "office-sign";
 const STARTER_IMPORT_PATH = "starter";
 const SCENE_BG = "#0e1216";
+// In front of the sign and above it, so its text reads left to right.
+const SCENE_CAMERA: [number, number, number] = [70, 240, 360];
 
 const REPO_HTTPS = "https://github.com/cadbuildr/starter-template";
 // CADbuildr Prototype download page (web app's /downloads route on cadbuildr.com).
@@ -35,17 +42,8 @@ const PROTOTYPE_DOWNLOAD = "https://cadbuildr.com/downloads";
 function resolveStarterWheelUrl(): string {
   const explicit = (import.meta.env.VITE_STARTER_PACKAGE_WHEEL_URL as string | undefined)?.trim();
   if (explicit) return explicit;
-  const base = import.meta.env.BASE_URL ?? "/";
-  const normalized = base.endsWith("/") ? base : `${base}/`;
-  return `${normalized}${LOCAL_STARTER_URL_SEGMENT}/${LOCAL_STARTER_WHEEL_FILE}`;
+  return siteUrl(`${LOCAL_STARTER_URL_SEGMENT}/${LOCAL_STARTER_WHEEL_FILE}`);
 }
-
-const PYTHON_RENDER_SOURCE = `
-from cadbuildr.foundation import show
-from starter.office_sign_assy import CadbuildrSign
-
-show(CadbuildrSign())
-`.trim();
 
 function buildFoundationCompatibilityScript(foundationImportPath: string): string {
   return `
@@ -122,6 +120,8 @@ function App(): React.ReactElement {
   const [dag, setDag] = React.useState<KernelDag | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const pyodideRef = React.useRef<PyodideLike | null>(null);
+  // undefined until the page knows whether this copy ships a built mesh; null when it does not.
+  const [built, setBuilt] = React.useState<SerializedMeshPayload | null | undefined>(undefined);
 
   const kernelApiBaseUrl = React.useMemo(() => resolveKernelApiBaseUrl(), []);
   const sdkKeyId = React.useMemo(
@@ -135,13 +135,32 @@ function App(): React.ReactElement {
 
   React.useEffect(() => {
     let cancelled = false;
+    void loadBuiltMesh(BUILT_ID).then((mesh) => {
+      if (!cancelled) setBuilt(mesh);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Python is only downloaded when there is no built mesh to show.
+  const runtimeWanted = built === null;
+  // On its own CADbuildr site the page needs no key.
+  const keyless = ON_CADBUILDR_SITE;
+  const canRender = Boolean(sdkKeyId) || ON_CADBUILDR_SITE;
+
+  React.useEffect(() => {
+    if (!runtimeWanted) return;
+    let cancelled = false;
     async function bootstrap() {
       try {
         setError(null);
         const pyodide = await initializeCadPyodideRuntime({
+          // Foundation 0.4+ has a compiled core, so the page installs the wasm
+          // wheel by URL (the runtime installs `<name><version>`).
           packages: {
-            foundation: FOUNDATION_VERSION,
-            foundationPackageName: FOUNDATION_PACKAGE_NAME,
+            foundation: "*",
+            foundationPackageName: FOUNDATION_WHEEL_URL,
           },
           foundationImportPath: FOUNDATION_IMPORT_PATH,
           foundationDagUtilsPath: FOUNDATION_DAG_UTILS_PATH,
@@ -167,7 +186,7 @@ function App(): React.ReactElement {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [runtimeWanted]);
 
   React.useEffect(() => {
     if (!runtimeReady || !pyodideRef.current) return;
@@ -223,7 +242,7 @@ function App(): React.ReactElement {
         </p>
         <div className="badges">
           <span className="badge">cadbuildr-foundation</span>
-          <span className="badge gray">Pyodide → kernel-api → R3F</span>
+          <span className="badge gray">built at publish time</span>
           <span className="badge gray">@cadbuildr/sdk-react</span>
         </div>
       </section>
@@ -289,7 +308,12 @@ function App(): React.ReactElement {
             <span>example: <code>CadbuildrSign()</code></span>
             <span>cadbuildr-foundation</span>
           </div>
-          {!sdkKeyId ? (
+          {built ? null : built === undefined ? (
+            <div className="viewer-status">
+              <span className="spinner" />
+              Loading…
+            </div>
+          ) : !canRender ? (
             <div className="viewer-status error" style={{ flexDirection: "column", gap: 8 }}>
               <strong>No SDK key configured.</strong>
               <span style={{ maxWidth: 380, textAlign: "center", color: "var(--cb-text-soft)" }}>
@@ -310,17 +334,21 @@ function App(): React.ReactElement {
             </div>
           ) : null}
 
-          {sdkKeyId ? (
+          {built ? (
+            <BuiltViewer meshPayload={built} background={SCENE_BG} cameraPosition={SCENE_CAMERA} />
+          ) : built === null && canRender ? (
             <CadbuildrProvider
               baseUrl={kernelApiBaseUrl}
               hubBaseUrl={hubBaseUrl}
-              keyId={sdkKeyId}
+              {...(keyless
+                ? { sessionToken: KEYLESS_TOKEN, fetchImpl: keylessFetch }
+                : { keyId: sdkKeyId as string })}
               projectKey="starter-template"
             >
               <CadbuildrViewer
                 dag={dag}
                 background={SCENE_BG}
-                cameraPosition={[260, 220, 320]}
+                cameraPosition={SCENE_CAMERA}
                 meshPosition={[0, 0, 0]}
                 showHelpers={false}
                 onError={(meshError) => setError(meshError.message)}

@@ -38,7 +38,9 @@ function serveLocalStarterWheelFromDist(): Plugin {
 }
 
 export default defineConfig({
-  base: (process.env.VITE_APP_BASE_PATH as string | undefined) ?? "/",
+  // Relative, so one build is served at a domain root
+  // (cadbuildr--starter-template.cadbuildr.io) or under a path (GitHub Pages).
+  base: (process.env.VITE_APP_BASE_PATH as string | undefined) ?? "./",
   plugins: [react(), serveLocalStarterWheelFromDist()],
   server: {
     host: "0.0.0.0",

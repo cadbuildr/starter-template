@@ -14,7 +14,7 @@
   "dependencies": {
     "@cadbuildr/cad-kernel-r3f": "^0.2.0",
     "@cadbuildr/cad-pyodide-runtime": "^0.1.1",
-    "@cadbuildr/sdk-react": "^0.2.0",
+    "@cadbuildr/sdk-react": "^0.5.0",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.5.0",
     "lucide-react": "^0.490.0",

@@ -1,45 +1,56 @@
-# starter-template github-io site
+# starter-template site
 
-The Vite + React-Three-Fiber landing page at
-https://cadbuildr.github.io/starter-template/.
+The landing page of the template, live at
+<https://cadbuildr--starter-template.cadbuildr.io> and
+<https://cadbuildr.github.io/starter-template/>. Vite + React; the model is
+drawn with [@cadbuildr/sdk-react](https://www.npmjs.com/package/@cadbuildr/sdk-react).
 
-## Stack
+## How the model gets on the page
 
-- **Vite + React 19** — landing page shell, onboarding steps
-- **Pyodide** — runs the Python `starter` package in-browser
-- **[@cadbuildr/cad-pyodide-runtime](https://www.npmjs.com/package/@cadbuildr/cad-pyodide-runtime)** — bootstraps Pyodide + installs the wheel from `public/local-starter/`
-- **[@cadbuildr/sdk-react](https://www.npmjs.com/package/@cadbuildr/sdk-react)** — sends the DAG to the CADbuildr kernel-api, returns a mesh, renders it in R3F
+The page shows `examples/office-sign.py`.
+
+1. **Built when the site is published.** The CADbuildr CLI turns the example
+   into a mesh, a GLB, a STEP zip and a thumbnail, with a `manifest.json` that
+   lists them. From the repository root, in an environment that has the
+   package's dependencies installed:
+
+   ```sh
+   cadbuildr artifact build github-io/examples/office-sign.py -o github-io/public/cadbuildr
+   ```
+
+   The page reads `cadbuildr/manifest.json` and draws
+   `cadbuildr/office-sign/mesh.json`. Nothing else is downloaded.
+
+2. **In the browser, when there is no built mesh.** The page starts Pyodide,
+   installs Foundation and the `starter` wheel from `public/local-starter/`,
+   runs the same example and asks the CADbuildr kernel API for the mesh. On
+   the project's own site (`cadbuildr--<project>.cadbuildr.io`) that needs no
+   key; anywhere else it needs a publishable key (below).
 
 ## Local dev
 
 ```sh
 npm install
-npm run sync-starter-wheel   # one-time: builds ../dist/*.whl and copies into public/local-starter/
-npm run dev                  # opens http://localhost:3009
+npm run sync-starter-wheel   # builds ../dist/*.whl and copies it into public/local-starter/
+npm run dev                  # http://localhost:3009
 ```
 
 ## Configuration
 
-`.env.local` (gitignored):
+`.env.local` (gitignored), only for the in-browser path outside cadbuildr.io:
 
 ```ini
-# Publishable keyId — mint at https://hub.cadbuildr.com/settings
+# Publishable keyId, from https://hub.cadbuildr.com/settings
 VITE_CADBUILDR_SDK_KEY_ID=<your keyId>
 
-# Optional: dev hub override
-# VITE_CADBUILDR_HUB_BASE_URL=https://hub-yg72zqen7a-uw.a.run.app
-# Optional: dev kernel-api override
-# VITE_KERNEL_API_BASE_URL=https://kernel-api-yg72zqen7a-uw.a.run.app
+# Optional: another kernel API
+# VITE_KERNEL_API_BASE_URL=https://...
 ```
 
-## Production build
+## Publishing
 
-```sh
-VITE_APP_BASE_PATH=/starter-template/ \
-VITE_CADBUILDR_SDK_KEY_ID=<your keyId> \
-npm run build
-```
-
-Outputs `dist/`. The repo's [GitHub Pages workflow](../.github/workflows/deploy-pages.yml)
-runs that build (reading the keyId from a `CADBUILDR_SDK_KEY_ID` secret)
-and deploys `dist/` to Pages.
+[`.github/workflows/deploy-pages.yml`](../.github/workflows/deploy-pages.yml)
+builds the site on every push to `main`, deploys it to GitHub Pages and pushes
+the built files to the `gh-pages` branch. The CADbuildr site host publishes
+that branch (`[tool.cadbuildr.project.site]` in `pyproject.toml`). URLs in the
+build are relative, so the same files work at a domain root and under a path.

@@ -349,6 +349,7 @@ function App(): React.ReactElement {
                 dag={dag}
                 background={SCENE_BG}
                 cameraPosition={SCENE_CAMERA}
+                autoFit
                 meshPosition={[0, 0, 0]}
                 showHelpers={false}
                 onError={(meshError) => setError(meshError.message)}

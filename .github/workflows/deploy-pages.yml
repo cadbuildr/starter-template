@@ -47,6 +47,17 @@ jobs:
           mkdir -p github-io/public/local-starter
           cp dist/starter_template-*.whl github-io/public/local-starter/
 
+      # The page shows the example from these files, so a visitor needs no
+      # Python download and no kernel call (github-io/README.md).
+      - name: Build the example the page shows (mesh, GLB, STEP, thumbnail)
+        run: |
+          uv venv --python 3.12 .site-venv
+          uv pip install --python .site-venv/bin/python .
+          uv tool install --python 3.12 "cadbuildr-cli[mcp] @ git+https://github.com/cadbuildr/cli@v0.2.0"
+          cadbuildr mcp --install-browser
+          cadbuildr artifact build github-io/examples/*.py \
+            -o github-io/public/cadbuildr --python .site-venv/bin/python
+
       - name: Build the site (Vite)
         working-directory: github-io
         env:

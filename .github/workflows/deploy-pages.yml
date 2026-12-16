@@ -53,7 +53,7 @@ jobs:
         run: |
           uv venv --python 3.12 .site-venv
           uv pip install --python .site-venv/bin/python .
-          uv tool install --python 3.12 "cadbuildr-cli[mcp] @ git+https://github.com/cadbuildr/cli@v0.3.1"
+          uv tool install --python 3.12 "cadbuildr-cli[mcp]==0.3.1"
           cadbuildr mcp --install-browser
           cadbuildr artifact build github-io/examples/*.py \
             -o github-io/public/cadbuildr --python .site-venv/bin/python

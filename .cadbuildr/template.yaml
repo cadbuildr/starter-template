@@ -1,0 +1,16 @@
+# How this project's Hub page is set up (docs: project templates).
+# The template is picked in pyproject.toml: default (Overview, Files), plus
+# the 3D view below.
+
+# Each file builds one model and calls show(). It is the example the site
+# (https://cadbuildr--starter-template.cadbuildr.io) builds too.
+models:
+  office-sign: { title: Office sign, file: github-io/examples/office-sign.py, description: "The CADbuildr logo plate on three wall spacers" }
+
+guidance: |
+  starter/ holds the design: one file per part (cadbuildr_plate_part.py,
+  spacer_part.py) and the assembly that joins them (office_sign_assy.py).
+  Add parts as new files there and connect them in the assembly. For a
+  product with requirements and a bill of materials, switch the template in
+  pyproject.toml to hardware-project and add requirements/requirements.csv
+  and bom/bom.csv.

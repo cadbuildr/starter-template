@@ -53,6 +53,13 @@ self.add_joint(RigidJoint(parent_anchor=plate.anchor("mount_0"), child_anchor=sp
 The holes and the anchors come from the same `mount_points()`, so if you move
 a hole, its spacer moves with it.
 
+## Edges: chosen one by one
+
+Nothing is filleted wholesale. Each edge treatment picks its edges with an
+`EdgeFinder` and says why: the plate's front rim gets a 0.6 mm chamfer (the
+edge people see and touch; the back rim sits on the wall), and the spacer's
+screw hole gets a 0.5 mm lead-in at both ends.
+
 ## Make it your own
 
 1. Rename `starter/` to your package and update `pyproject.toml`

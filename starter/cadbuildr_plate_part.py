@@ -1,10 +1,26 @@
 # %%
 import math
 from pathlib import Path
-from cadbuildr.foundation import Part, Extrusion, Sketch, Circle, Point, SVGShape, make_anchor, show
+from cadbuildr.foundation import (
+    AndFinderRule,
+    Circle,
+    EdgeFinder,
+    Extrusion,
+    InPlaneFinderRule,
+    Part,
+    Point,
+    RadiusRangeRule,
+    SVGShape,
+    Sketch,
+    make_anchor,
+    show,
+)
 
 
 THICKNESS = 2.0
+# The front rim is the edge people see and touch: break it with a small chamfer.
+# The back rim sits against the wall and stays sharp.
+FRONT_EDGE_CHAMFER = 0.6
 MOUNT_ANGLES_DEG = (0, 120, 240)
 
 
@@ -46,6 +62,7 @@ class CadbuildrPlate(Part):
         self._create_logo_cutout()
         self._create_text_cutout()
         self._create_mounting_holes()
+        self._chamfer_front_rim()
         self._add_mount_anchors()
 
     def _create_base_plate(self):
@@ -78,6 +95,19 @@ class CadbuildrPlate(Part):
         for x, y in self.mount_points():
             hole_circle = Circle(Point(s, x, y), self.spacer_hole_radius)
             self.add_operation(Extrusion(hole_circle, THICKNESS, cut=True))
+
+    def _chamfer_front_rim(self):
+        """Chamfer the outer circle of the front face, and no other edge."""
+        r = self.plate_radius
+        front_rim = EdgeFinder(
+            rule=AndFinderRule(
+                rules=[
+                    RadiusRangeRule(min=r - 0.01, max=r + 0.01),
+                    InPlaneFinderRule(plane=self.xy().get_parallel_plane(THICKNESS)),
+                ]
+            )
+        )
+        self.chamfer_edges(FRONT_EDGE_CHAMFER, edges=front_rim)
 
     def mount_points(self):
         """(x, y) of each mounting hole, in the order of the ``mount_<i>`` anchors."""

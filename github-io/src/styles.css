@@ -238,6 +238,7 @@ a { color: inherit; }
   margin-bottom: 4px;
   color: var(--cb-text);
 }
+.steps ol li p strong { display: inline; margin: 0; }
 .steps ol li code {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   background: rgba(11, 13, 16, 0.55);

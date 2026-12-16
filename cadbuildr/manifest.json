@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "project": "cadbuildr/starter-template",
+  "commit": "8d6c6642a126f2c3bf6616bdcef2e4b5fd30d632",
+  "builtAt": "2026-12-16T08:31:42Z",
+  "foundation": "0.4.2",
+  "renderer": "d41db9e1cc78",
+  "default": "office-sign",
+  "entries": [
+    {
+      "id": "office-sign",
+      "title": "Office sign",
+      "source": "github-io/examples/office-sign.py",
+      "params": {},
+      "kernel": "ironstream",
+      "kernelVersion": "0.1.0",
+      "meshCacheKey": "v2:b2ab39c5df09259461f12c635caf9e24ce2d5697de3daee93bb05df991735561",
+      "parts": 4,
+      "triangles": 10921,
+      "artifacts": {
+        "mesh": {
+          "url": "office-sign/mesh.json",
+          "format": "kernel-json",
+          "bytes": 749352,
+          "sha256": "1680d04b4439420475a876587c38ebc101ca62cf57c767cf56b38750c7404875"
+        },
+        "glb": {
+          "url": "office-sign/model.glb",
+          "bytes": 476912,
+          "sha256": "d5e3f35316ce79364beaeeb1af4b238f94df83faa18165a24baae79e1f68c9d0"
+        },
+        "dag": {
+          "url": "office-sign/dag.json",
+          "bytes": 33992,
+          "sha256": "7e8c14905a37099f38c85a97d2c0ae4b4bf398d543618e14ea46f21b0fabaf33"
+        },
+        "thumbnail": {
+          "url": "office-sign/thumbnail.png",
+          "width": 800,
+          "height": 600,
+          "bytes": 42769,
+          "sha256": "187b3b02aa8f109a612b61854d7b92894790c40b4a7949c276d809fc62556fc1"
+        },
+        "step": {
+          "url": "office-sign/step.zip",
+          "files": 4,
+          "bytes": 680059,
+          "sha256": "b56d9b311428497f1c6c7427e73749e333a5f9d34086872082791dff73824368"
+        }
+      }
+    }
+  ]
+}

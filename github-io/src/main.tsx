@@ -218,7 +218,7 @@ function App(): React.ReactElement {
     <div className="page">
       <header className="topbar">
         <span className="brand">
-          <span className="dot" /> cadbuildr starter template
+          <span className="dot" /> CADbuildr starter template
         </span>
         <span className="links">
           <a href="https://cadbuildr.com" target="_blank" rel="noreferrer">
@@ -237,7 +237,7 @@ function App(): React.ReactElement {
         </h1>
         <p className="lead">
           This is the starter template — a tiny Python package with three example parts
-          (a plate, a spacer, and the assembled office sign you see on the right). Fork
+          (a plate, a spacer, and the office sign that bolts them together, shown in the viewer). Fork
           it, open it in CADbuildr Prototype, and you're building.
         </p>
         <div className="badges">

@@ -1,6 +1,6 @@
 [project]
 name = "starter-template"
-version = "0.1.1"
+version = "0.2.0"
 description = "Starter template for new CAD projects with CADbuildr."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -11,9 +11,14 @@ dependencies = [
     "cadbuildr-foundation>=0.4.2,<0.5.0",
 ]
 
+[project.urls]
+Homepage = "https://cadbuildr--starter-template.cadbuildr.io"
+Source = "https://github.com/cadbuildr/starter-template"
+
 [dependency-groups]
 dev = [
     "ipykernel>=6.29.5",
+    "pytest>=8",
 ]
 
 [build-system]
@@ -38,3 +43,7 @@ cadbuildr-foundation = ">=0.4.2,<0.5.0"
 [tool.cadbuildr.project.site]
 dir = "."
 branch = "gh-pages"
+
+[tool.cadbuildr.hub]
+description = "Start a CAD project in Python: a sign plate and three spacers joined by anchors, ready to fork and open in CADbuildr Prototype."
+preview = "preview.png"

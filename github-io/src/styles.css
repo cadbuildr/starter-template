@@ -304,3 +304,15 @@ footer.foot .powered-by .cb {
   color: var(--cb-text);
   font-weight: 600;
 }
+
+/* Phones: keep everything inside a 390 px screen. */
+@media (max-width: 640px) {
+  .page { padding: 16px 16px 56px; gap: 24px; }
+  .topbar { flex-wrap: wrap; gap: 8px 16px; }
+  .topbar .links { gap: 16px; }
+  .hero h1 { font-size: 40px; }
+  .hero .lead { font-size: 16px; }
+  .panel { padding: 16px; }
+  .panel.viewer-panel { height: 380px; }
+  pre, code, .snippet { max-width: 100%; overflow-x: auto; }
+}

@@ -1,21 +1,26 @@
 # %%
 import math
 from pathlib import Path
-from cadbuildr.foundation import Part, Extrusion, Sketch, Circle, Point, SVGShape, show
+from cadbuildr.foundation import Part, Extrusion, Sketch, Circle, Point, SVGShape, make_anchor, show
+
+
+THICKNESS = 2.0
+MOUNT_ANGLES_DEG = (0, 120, 240)
 
 
 class CadbuildrPlate(Part):
-    """
-    A plate component with the CADBuildr logo and text, featuring mounting holes.
+    """A round sign plate with the CADbuildr logo and name cut through it.
+
+    It has three mounting holes on a bolt circle, and an anchor under each
+    one (``mount_0``, ``mount_1``, ``mount_2``, Z pointing down, out of the
+    back face) for a spacer to attach to.
     """
 
     def __init__(self, plate_radius=150, hole_radius=130, spacer_hole_radius=3):
         """
-        Initialize the CADBuildr plate.
-
         Args:
-            plate_radius (float): Radius of the main plate.
-            hole_radius (float): Radius at which mounting holes are positioned.
+            plate_radius (float): Radius of the plate.
+            hole_radius (float): Radius of the bolt circle the mounting holes sit on.
             spacer_hole_radius (float): Radius of the mounting holes.
         """
         super().__init__()
@@ -29,7 +34,7 @@ class CadbuildrPlate(Part):
 
         self.text_svg = """
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 50">
-          <text x="0" y="40" font-family="poppins" font-size="40">CADBuildr</text>
+          <text x="0" y="40" font-family="poppins" font-size="40">CADbuildr</text>
         </svg>
         """
 
@@ -41,13 +46,14 @@ class CadbuildrPlate(Part):
         self._create_logo_cutout()
         self._create_text_cutout()
         self._create_mounting_holes()
+        self._add_mount_anchors()
 
     def _create_base_plate(self):
         """Create the main circular plate."""
         s = Sketch(self.xy())
         center_point = Point(s, 0, 0)
         circle = Circle(center_point, self.plate_radius)
-        extrusion = Extrusion(circle, 2)
+        extrusion = Extrusion(circle, THICKNESS)
         self.add_operation(extrusion)
 
     def _create_logo_cutout(self):
@@ -56,27 +62,34 @@ class CadbuildrPlate(Part):
         logo_shape = SVGShape(
             s, self.logo_svg, xshift=0, yshift=-27, angle=0, scale=0.5
         )
-        logo_extrusion = Extrusion(logo_shape, 2, cut=True)
+        logo_extrusion = Extrusion(logo_shape, THICKNESS, cut=True)
         self.add_operation(logo_extrusion)
 
     def _create_text_cutout(self):
         """Create the text cutout in the plate."""
         s = Sketch(self.xy())
         text_shape = SVGShape(s, self.text_svg, xshift=0, yshift=80, angle=0, scale=1.0)
-        text_extrusion = Extrusion(text_shape, 2, cut=True)
+        text_extrusion = Extrusion(text_shape, THICKNESS, cut=True)
         self.add_operation(text_extrusion)
 
     def _create_mounting_holes(self):
         """Create the mounting holes in the plate."""
         s = Sketch(self.xy())
-        for angle_deg in [0, 120, 240]:
-            angle_rad = math.radians(angle_deg)
-            x = self.hole_radius * math.cos(angle_rad)
-            y = self.hole_radius * math.sin(angle_rad)
-            hole_center = Point(s, x, y)
-            hole_circle = Circle(hole_center, self.spacer_hole_radius)
-            hole_extrusion = Extrusion(hole_circle, 2, cut=True)
-            self.add_operation(hole_extrusion)
+        for x, y in self.mount_points():
+            hole_circle = Circle(Point(s, x, y), self.spacer_hole_radius)
+            self.add_operation(Extrusion(hole_circle, THICKNESS, cut=True))
+
+    def mount_points(self):
+        """(x, y) of each mounting hole, in the order of the ``mount_<i>`` anchors."""
+        return [
+            (self.hole_radius * math.cos(math.radians(a)), self.hole_radius * math.sin(math.radians(a)))
+            for a in MOUNT_ANGLES_DEG
+        ]
+
+    def _add_mount_anchors(self):
+        """One anchor under each hole, on the back face, Z out of the plate."""
+        for i, (x, y) in enumerate(self.mount_points()):
+            self.add_anchor(make_anchor(f"mount_{i}", (x, y, 0), z_down=True))
 
 
 if __name__ == "__main__":

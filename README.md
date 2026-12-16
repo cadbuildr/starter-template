@@ -1,41 +1,28 @@
 # starter-template
 
-Starting point for a new CAD project with [CADbuildr](https://cadbuildr.com).
+The starting point for a CAD project in Python with
+[CADbuildr](https://cadbuildr.com): a small package with two parts, a round
+sign plate and a spacer, and the `CadbuildrSign` assembly that joins three
+spacers to the plate's mounting holes with anchors.
 
-A tiny Python package with three example parts — a `CadbuildrPlate`, a
-`Spacer`, and the `CadbuildrSign` assembly that bolts them together — plus
-a [demo site](github-io/) that shows the assembly in 3D.
+![The CADbuildr office sign, rendered in the CADbuildr Prototype app](preview.png)
 
-➡️ **Live demo**: https://cadbuildr--starter-template.cadbuildr.io
+- Site: <https://cadbuildr--starter-template.cadbuildr.io>
+- Hub: <https://hub.cadbuildr.com/projects/cadbuildr/starter-template>
 
 ## Get started
 
-The fastest path is **[CADbuildr Prototype](https://cadbuildr.com/downloads)** —
-our desktop app. It shells the in-browser workbench and runs your Python
-with the system interpreter, so you get hot-reload + a real CAD viewer.
-
 ```bash
-# 1. fork or clone
 git clone https://github.com/cadbuildr/starter-template.git
 cd starter-template
-
-# 2. install foundation
 uv sync
 ```
 
-Then open `starter-template/` in **CADbuildr Prototype** (File → Open
-folder), press **Play** on `starter/office_sign_assy.py`, and the
-assembly renders in the viewer. Edit the file, hit Play again, watch it
-reshape.
+Open the folder in [CADbuildr Prototype](https://cadbuildr.com/downloads)
+(File → Open folder) and press **Play** on `starter/office_sign_assy.py`. Edit
+the file and press Play again to see the change.
 
-### Don't have CADbuildr Prototype yet?
-
-[Download it from cadbuildr.com/downloads](https://cadbuildr.com/downloads).
-
-You can also run any example as a plain Python script — it'll print the
-DAG and call `show(...)`. To see the geometry in 3D you'll need either
-CADbuildr Prototype or the public viewer at
-[hub.cadbuildr.com/viewer](https://hub.cadbuildr.com/viewer).
+Without Prototype, the file still runs as a plain script:
 
 ```bash
 uv run python starter/office_sign_assy.py
@@ -44,46 +31,47 @@ uv run python starter/office_sign_assy.py
 ## What's in here
 
 ```
-├── starter/                Python package
-│   ├── cadbuildr_plate_part.py    a circular plate with the CADbuildr logo + 3 holes
-│   ├── spacer_part.py             a cylindrical spacer with a centre hole
-│   └── office_sign_assy.py        Assembly: 1 plate + 3 spacers
-├── github-io/              Vite + R3F demo site (deploys to GitHub Pages)
-├── pyproject.toml          Python package manifest
-└── logo.png                used by CADbuildr Prototype's project picker
+├── starter/
+│   ├── cadbuildr_plate_part.py   the plate: logo and name cut through, 3 mounting holes, anchors mount_0..2
+│   ├── spacer_part.py            a spacer with a screw hole, anchor top
+│   └── office_sign_assy.py       the assembly: each spacer's top joined to a mount_<i>
+├── tests/                        pytest checks of the parts and joints
+├── github-io/                    the project site (Vite + React)
+└── pyproject.toml
 ```
+
+## How the parts fit
+
+An anchor is a named frame on a part. The plate puts one under each mounting
+hole (`mount_0`, `mount_1`, `mount_2`, Z out of the back face); the spacer
+has one on its top face (`top`). The assembly joins them:
+
+```python
+self.add_joint(RigidJoint(parent_anchor=plate.anchor("mount_0"), child_anchor=spacer.anchor("top"), flip=True))
+```
+
+The holes and the anchors come from the same `mount_points()`, so if you move
+a hole, its spacer moves with it.
 
 ## Make it your own
 
-1. **Rename the package.** Change `starter/` to your package name; mirror
-   it in `pyproject.toml` (`[project].name`, `[tool.hatch.build.targets.wheel].packages`).
-2. **Write your Parts.** A Part is a Python class that adds operations
-   (sketches, extrusions, fillets, etc.) to itself. See
-   [`spacer_part.py`](starter/spacer_part.py) for a small example.
-3. **Assemble them.** An Assembly adds Parts (or other Assemblies) with
-   transforms. See [`office_sign_assy.py`](starter/office_sign_assy.py).
-4. **Ship your own demo site.** Copy `github-io/`, change the package
-   imports + the wheel filename in `src/starterLocal.ts`, and let the
-   [GitHub Pages workflow](.github/workflows/deploy-pages.yml) do the rest
-   (URLs in the build are relative, so it works under any repo path).
+1. Rename `starter/` to your package and update `pyproject.toml`
+   (`[project].name`, `[tool.hatch.build.targets.wheel].packages`).
+2. Write your parts. A part is a class that adds operations (sketches,
+   extrusions, fillets…) to itself and anchors where other parts attach.
+3. Assemble them with joints between anchors.
+4. Keep `github-io/` for a site of your own: `.github/workflows/deploy-pages.yml`
+   builds it on every push to `main` and pushes it to the `gh-pages` branch.
+   This repository's own site is published from that branch by the
+   CADbuildr site host (`[tool.cadbuildr.project.site]` in `pyproject.toml`).
 
-## Deploy your own GitHub Pages demo (optional)
+## Develop
 
-The site uses the [CADbuildr SDK browser flow](https://docs.cadbuildr.com/sdk/auth) — a
-short-lived session token is minted client-side using only the
-**publishable half** of a partner key (the secret stays on hub).
-
-1. Mint an SDK key at https://hub.cadbuildr.com/settings:
-   - **Allowed origins**: `https://<your-github-username>.github.io`
-   - **Allowed projects**: `starter-template`
-2. In your repo's *Settings → Secrets and variables → Actions*, add a
-   secret named **`CADBUILDR_SDK_KEY_ID`** with the public `<keyId>` half
-   of your key (e.g. `624fe53d82c9fa7c`, not the full `cbsdk_*` string).
-3. Enable Pages with build source = "GitHub Actions" and push.
-
-The workflow rebuilds the Python wheel, stages it into
-`github-io/public/local-starter/`, then builds and deploys the Vite site.
+```bash
+uv sync
+uv run pytest
+```
 
 ## License
 
-MIT — fork freely.
+MIT. Fork freely.

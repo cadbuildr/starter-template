@@ -1,14 +1,16 @@
 # %%
-from cadbuildr.foundation import Part, Sketch, Circle, Point, Extrusion, show
+from cadbuildr.foundation import Part, Sketch, Circle, Point, Extrusion, make_anchor, show
 
 
 class Spacer(Part):
-    """A cylindrical spacer with a center hole."""
+    """A cylindrical spacer with a centre hole.
+
+    Anchor ``top`` sits on the top face, on the axis: the face that meets the
+    plate.
+    """
 
     def __init__(self, radius=5, height=20, hole_radius=3):
         """
-        Initialize the spacer.
-
         Args:
             radius (float): Outer radius of the spacer.
             height (float): Height of the spacer.
@@ -19,6 +21,7 @@ class Spacer(Part):
         self.height = height
         self.hole_radius = hole_radius
         self._create_spacer()
+        self.add_anchor(make_anchor("top", (0, 0, height)))
         self.paint("grey")
 
     def _create_spacer(self):

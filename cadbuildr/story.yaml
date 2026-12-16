@@ -1,0 +1,14 @@
+# Scroll tour of the starter project on the Hub and cadbuildr.io. Beats name parts, never coordinates.
+version: 1
+entry: office-sign
+title: Starter template
+beats:
+  - orbit: { turns: 0.5, from: iso }
+    title: Your first CADbuildr project
+    caption: A sign plate and three spacers, joined by anchors.
+  - focus: { parts: [cadbuildr_plate], from: front, zoom: 1.1 }
+    title: The sign plate
+  - focus: { parts: [spacer*], from: iso-back, zoom: 1.5 }
+    title: Three spacers
+    caption: Each spacer is joined to the plate on an anchor, so it follows the plate when you change it.
+  - explode: { from: iso, distance: 1.5 }

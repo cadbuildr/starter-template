@@ -1,18 +1,5 @@
 # %%
-from cadbuildr.foundation import (
-    Circle,
-    EdgeFinder,
-    Extrusion,
-    Part,
-    Point,
-    RadiusRangeRule,
-    Sketch,
-    make_anchor,
-    show,
-)
-
-# A 0.5 mm lead-in at both ends of the screw hole, so the screw finds it.
-BORE_LEAD_IN = 0.5
+from cadbuildr.foundation import Part, Sketch, Circle, Point, Extrusion, make_anchor, show
 
 
 class Spacer(Part):
@@ -41,7 +28,6 @@ class Spacer(Part):
         """Create the spacer with its center hole."""
         self._create_outer_cylinder()
         self._create_center_hole()
-        self._chamfer_bore()
 
     def _create_outer_cylinder(self):
         """Create the main cylinder of the spacer."""
@@ -58,12 +44,6 @@ class Spacer(Part):
         circle = Circle(center_point, self.hole_radius)
         extrusion = Extrusion(circle, self.height, cut=True)
         self.add_operation(extrusion)
-
-    def _chamfer_bore(self):
-        """Lead-in chamfers on the two circular edges of the screw hole only."""
-        r = self.hole_radius
-        bore_edges = EdgeFinder(rule=RadiusRangeRule(min=r - 0.01, max=r + 0.01))
-        self.chamfer_edges(BORE_LEAD_IN, edges=bore_edges)
 
 
 if __name__ == "__main__":

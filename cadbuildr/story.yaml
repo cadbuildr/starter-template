@@ -8,7 +8,9 @@ beats:
     caption: A sign plate and three spacers, joined by anchors.
   - focus: { parts: [cadbuildr_plate], from: front, zoom: 1.1 }
     title: The sign plate
+    caption: "A round plate with the CADbuildr logo cut through it and three mounting holes."
   - focus: { parts: [spacer*], from: iso-back, zoom: 1.5 }
     title: Three spacers
     caption: Each spacer is joined to the plate on an anchor, so it follows the plate when you change it.
   - explode: { from: iso, distance: 1.5 }
+    caption: "#how-the-parts-fit"

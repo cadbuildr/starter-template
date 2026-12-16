@@ -28,6 +28,7 @@ a { color: inherit; }
   margin: 0 auto;
   padding: 24px 32px 80px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 32px;
 }
 
@@ -185,6 +186,7 @@ a { color: inherit; }
 
 .steps {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 .steps h2 {
@@ -204,6 +206,7 @@ a { color: inherit; }
   padding: 0;
   margin: 6px 0 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 .steps ol li {
@@ -314,5 +317,6 @@ footer.foot .powered-by .cb {
   .hero .lead { font-size: 16px; }
   .panel { padding: 16px; }
   .panel.viewer-panel { height: 380px; }
-  pre, code, .snippet { max-width: 100%; overflow-x: auto; }
+  pre, .snippet { max-width: 100%; overflow-x: auto; }
+  .workspace > * { min-width: 0; }
 }
